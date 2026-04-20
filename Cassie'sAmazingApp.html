@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>✨ My Workout Planner ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root {
+  --hot-pink:#FF4FAD; --pink:#FF85C8; --light-pink:#FFD6ED;
+  --purple:#A855F7; --lavender:#D8B4FE; --light-lavender:#F3E8FF;
+  --teal:#00D4C8; --cyan:#67E8F9;
+  --bg:#FFF0F8; --white:#ffffff; --text:#3D1A5C; --muted:#9B72C0;
+}
+html{background:var(--bg);}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 20%,#FF85C820 0%,transparent 40%),
+    radial-gradient(circle at 90% 80%,#A855F720 0%,transparent 40%),
+    radial-gradient(circle at 50% 50%,#00D4C810 0%,transparent 60%);
+  color:var(--text);min-height:100vh;padding:1.5rem 1rem 6rem;max-width:620px;margin:0 auto;
+}
+*{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ctext y='16' font-size='16'%3E✨%3C/text%3E%3C/svg%3E") 10 10,auto;}
+h1{font-family:'Fredoka One',cursive;font-size:2.4rem;background:linear-gradient(135deg,var(--hot-pink),var(--purple),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;}
+.header{text-align:center;margin-bottom:1.5rem;position:relative;}
+.header-deco{font-size:1.5rem;letter-spacing:6px;margin-bottom:6px;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.header p{font-size:13px;color:var(--muted);font-weight:700;margin-top:6px;}
+
+.week-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:1.25rem;scrollbar-width:none;}
+.week-strip::-webkit-scrollbar{display:none;}
+.day-chip{flex-shrink:0;padding:8px 14px;border-radius:50px;border:2.5px solid transparent;background:var(–white);font-family:‘Nunito’,sans-serif;font-weight:800;font-size:12px;cursor:pointer;transition:all 0.2s;text-align:center;box-shadow:0 2px 8px rgba(168,85,247,0.1);}
+.day-chip .chip-day{font-size:10px;color:var(–muted);display:block;margin-bottom:1px;}
+.day-chip .chip-icon{font-size:16px;display:block;}
+.day-chip:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(168,85,247,0.2);}
+.day-chip.active-workout{border-color:var(–hot-pink);background:linear-gradient(135deg,#FFD6ED,#F3E8FF);box-shadow:0 4px 16px rgba(255,79,173,0.3);transform:translateY(-2px);}
+.day-chip.active-flex{border-color:var(–teal);background:linear-gradient(135deg,#CCFBF1,#CFFAFE);box-shadow:0 4px 16px rgba(0,212,200,0.3);transform:translateY(-2px);}
+.day-chip.active-rest{border-color:var(–lavender);background:linear-gradient(135deg,#F3E8FF,#EDE9FE);box-shadow:0 4px 16px rgba(168,85,247,0.2);transform:translateY(-2px);}
+
+.main-card{border-radius:24px;border:2.5px solid transparent;background:var(–white);overflow:hidden;box-shadow:0 8px 32px rgba(168,85,247,0.12);animation:cardIn 0.3s ease;}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-hero{padding:1.25rem 1.5rem;position:relative;overflow:hidden;}
+.card-hero::before{content:’’;position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.15);}
+.card-hero::after{content:’’;position:absolute;bottom:-20px;left:20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.1);}
+.card-hero h2{font-family:‘Fredoka One’,cursive;font-size:1.5rem;color:white;text-shadow:0 2px 8px rgba(0,0,0,0.2);position:relative;z-index:1;}
+.card-hero .day-label{font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.8);margin-bottom:3px;position:relative;z-index:1;}
+.card-hero .hero-bottom{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;margin-top:4px;}
+.view-pills{display:flex;gap:5px;}
+.view-pill{font-size:10px;font-weight:800;padding:5px 12px;border-radius:20px;border:none;cursor:pointer;font-family:‘Nunito’,sans-serif;transition:all 0.15s;}
+.note-strip{padding:10px 20px;font-size:12px;font-weight:700;color:var(–muted);border-bottom:1.5px dashed #F0D6FF;background:#FDF8FF;line-height:1.6;}
+.last-session-bar{padding:8px 20px;background:#FFF5FB;border-bottom:1px solid #FFE0F2;font-size:11px;font-weight:700;color:var(–muted);}
+.ex-list{padding:4px 0;}
+.ex-row{padding:14px 20px;border-bottom:1.5px dashed #F5E6FF;}
+.ex-row:last-child{border-bottom:none;}
+.cardio-row .ex-top{margin-bottom:0;}
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.ex-name{font-weight:900;font-size:14px;color:var(–text);}
+.ex-note{font-size:11px;color:var(–muted);margin-top:2px;font-weight:600;}
+.ex-badge{font-size:10px;font-weight:800;border-radius:20px;padding:4px 12px;white-space:nowrap;flex-shrink:0;margin-left:8px;}
+.set-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+.set-label{font-size:10px;font-weight:800;color:var(–muted);width:38px;flex-shrink:0;}
+.set-input{flex:1;background:#FDF8FF;border:2px solid #E9D5FF;border-radius:12px;padding:7px 10px;color:var(–text);font-size:13px;font-weight:700;font-family:‘Nunito’,sans-serif;outline:none;transition:border-color 0.15s;width:100%;}
+.set-input:focus{border-color:var(–hot-pink);background:#FFF0F8;}
+.set-input::placeholder{color:#D8B4FE;font-weight:600;}
+.save-wrap{padding:16px 20px;border-top:1.5px dashed #F0D6FF;background:#FFF8FD;}
+.save-btn{width:100%;padding:13px;border-radius:50px;border:none;font-family:‘Fredoka One’,cursive;font-size:16px;cursor:pointer;transition:all 0.2s;}
+.save-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,79,173,0.35);}
+.save-btn:disabled{background:#F0E6FF;color:#C4A8E0;cursor:not-allowed;}
+.history-session{border-bottom:1.5px dashed #F5E6FF;}
+.history-toggle{width:100%;padding:14px 20px;background:transparent;border:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:‘Nunito’,sans-serif;}
+.h-date{font-weight:900;font-size:13px;color:var(–text);text-align:left;}
+.h-count{font-size:11px;color:var(–muted);font-weight:600;margin-top:1px;}
+.history-detail{padding:0 20px 16px;display:none;}
+.history-detail.open{display:block;}
+.h-ex-name{font-size:12px;font-weight:900;margin-bottom:5px;}
+.h-set{display:flex;gap:12px;font-size:12px;color:var(–muted);margin-bottom:3px;padding-left:8px;font-weight:700;}
+.h-set .si{color:#D8B4FE;width:40px;}
+.empty-hist{padding:2.5rem 20px;text-align:center;}
+.empty-hist .em{font-size:36px;margin-bottom:10px;}
+.empty-hist p{color:var(–muted);font-size:13px;font-weight:700;}
+.clear-btn{font-size:11px;color:var(–muted);background:transparent;border:2px dashed #E9D5FF;border-radius:12px;padding:6px 14px;cursor:pointer;margin:12px 20px;font-family:‘Nunito’,sans-serif;font-weight:700;}
+.rest-content{padding:2rem 1.5rem;text-align:center;}
+.rest-content .rest-emoji{font-size:56px;margin-bottom:12px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rest-content h3{font-family:‘Fredoka One’,cursive;font-size:1.6rem;color:var(–purple);margin-bottom:8px;}
+.rest-content p{font-size:13px;color:var(–muted);line-height:1.7;font-weight:600;}
+.flex-content{padding:1.25rem 20px;}
+.flex-title{font-family:‘Fredoka One’,cursive;font-size:1.1rem;color:var(–teal);margin-bottom:4px;}
+.flex-sub{font-size:12px;color:var(–muted);font-weight:700;margin-bottom:16px;line-height:1.6;}
+.activity-options{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.activity-chip{padding:8px 14px;border-radius:50px;border:2px solid #E0F7FA;background:#F0FFFE;font-size:12px;font-weight:800;color:var(–teal);cursor:pointer;transition:all 0.15s;font-family:‘Nunito’,sans-serif;}
+.activity-chip:hover,.activity-chip.selected{background:var(–teal);color:white;border-color:var(–teal);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,212,200,0.3);}
+.flex-input-label{font-size:12px;font-weight:800;color:var(–muted);margin-bottom:6px;display:block;}
+.flex-textarea{width:100%;background:#F0FFFE;border:2px solid #99F6E4;border-radius:16px;padding:12px 14px;color:var(–text);font-size:13px;font-weight:700;font-family:‘Nunito’,sans-serif;outline:none;resize:none;min-height:80px;}
+.flex-textarea::placeholder{color:#99F6E4;font-weight:600;}
+.flex-duration{display:flex;gap:8px;margin-top:10px;align-items:center;}
+.flex-duration input{flex:1;background:#F0FFFE;border:2px solid #99F6E4;border-radius:12px;padding:8px 12px;color:var(–text);font-size:13px;font-weight:700;font-family:‘Nunito’,sans-serif;outline:none;}
+.flex-duration input::placeholder{color:#99F6E4;}
+.flex-duration label{font-size:12px;font-weight:800;color:var(–muted);white-space:nowrap;}
+.flex-save-btn{width:100%;padding:12px;border-radius:50px;border:none;background:linear-gradient(135deg,var(–teal),#06B6D4);color:white;font-family:‘Fredoka One’,cursive;font-size:15px;cursor:pointer;margin-top:14px;transition:all 0.2s;}
+.flex-save-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,212,200,0.4);}
+.flex-history{margin-top:16px;border-top:1.5px dashed #99F6E4;padding-top:14px;}
+.flex-hist-title{font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:var(–teal);margin-bottom:10px;}
+.flex-hist-item{background:#F0FFFE;border-radius:14px;padding:10px 14px;margin-bottom:8px;border:1.5px solid #CCFBF1;}
+.flex-hist-date{font-size:10px;font-weight:800;color:var(–teal);margin-bottom:3px;}
+.flex-hist-activity{font-size:13px;font-weight:800;color:var(–text);}
+.flex-hist-notes{font-size:11px;color:var(–muted);font-weight:600;margin-top:2px;}
+
+/* ══ WEIGHT TRACKER ══ */
+.weight-card{border-radius:24px;border:2.5px solid #FFD6ED;background:white;overflow:hidden;box-shadow:0 8px 32px rgba(255,79,173,0.1);margin-top:1.5rem;}
+.weight-hero{padding:1.25rem 1.5rem;background:linear-gradient(135deg,#FF4FAD,#FF85C8,#FFB3D9);position:relative;overflow:hidden;}
+.weight-hero::before{content:’’;position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.15);}
+.weight-hero h3{font-family:‘Fredoka One’,cursive;font-size:1.3rem;color:white;position:relative;z-index:1;}
+.weight-hero p{font-size:11px;color:rgba(255,255,255,0.85);font-weight:700;margin-top:3px;position:relative;z-index:1;}
+.weight-body{padding:1.25rem 1.5rem;}
+.unit-toggle{display:flex;gap:6px;margin-bottom:14px;}
+.unit-btn{padding:5px 16px;border-radius:20px;border:2px solid #FFD6ED;background:transparent;font-size:11px;font-weight:800;color:var(–muted);cursor:pointer;font-family:‘Nunito’,sans-serif;transition:all 0.15s;}
+.unit-btn.active{background:linear-gradient(135deg,var(–hot-pink),var(–pink));color:white;border-color:var(–hot-pink);}
+.weight-input-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:16px;}
+.weight-input-wrap{flex:1;}
+.weight-input-wrap label{font-size:11px;font-weight:800;color:var(–muted);display:block;margin-bottom:5px;}
+.weight-input{width:100%;background:#FFF0F8;border:2px solid #FFD6ED;border-radius:14px;padding:10px 14px;color:var(–text);font-size:16px;font-weight:800;font-family:‘Nunito’,sans-serif;outline:none;transition:border-color 0.15s;}
+.weight-input:focus{border-color:var(–hot-pink);}
+.weight-input::placeholder{color:#FFB3D9;font-weight:600;}
+.weight-log-btn{padding:10px 20px;border-radius:50px;border:none;background:linear-gradient(135deg,var(–hot-pink),var(–pink));color:white;font-family:‘Fredoka One’,cursive;font-size:14px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.2s;}
+.weight-log-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(255,79,173,0.35);}
+.chart-wrap{margin-bottom:16px;}
+.chart-label{font-size:10px;font-weight:800;color:var(–muted);margin-bottom:8px;letter-spacing:0.1em;text-transform:uppercase;}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:60px;}
+.chart-col{display:flex;flex-direction:column;align-items:center;flex:1;}
+.chart-bar{border-radius:6px 6px 0 0;width:100%;min-height:4px;background:linear-gradient(to top,var(–hot-pink),var(–pink));transition:height 0.3s;}
+.chart-lbl{font-size:8px;color:var(–muted);font-weight:700;margin-top:3px;text-align:center;}
+.w-hist-title{font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:var(–hot-pink);margin-bottom:10px;}
+.w-entries{max-height:260px;overflow-y:auto;scrollbar-width:none;}
+.w-entries::-webkit-scrollbar{display:none;}
+.w-entry{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#FFF5FB;border-radius:14px;margin-bottom:6px;border:1.5px solid #FFE0F2;}
+.w-entry-date{font-size:11px;font-weight:800;color:var(–muted);}
+.w-entry-right{display:flex;align-items:center;gap:8px;}
+.w-val{font-family:‘Fredoka One’,cursive;font-size:1.2rem;color:var(–hot-pink);}
+.w-unit{font-size:0.65rem;}
+.w-change{font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;}
+.w-change.down{background:#DCFCE7;color:#16A34A;}
+.w-change.up{background:#FFE4E6;color:#E11D48;}
+.w-change.same{background:#F3E8FF;color:var(–purple);}
+.w-del{background:none;border:none;cursor:pointer;font-size:13px;color:#FFB3D9;padding:2px 4px;}
+.w-del:hover{color:var(–hot-pink);}
+.w-empty{text-align:center;padding:1.5rem;color:var(–muted);font-size:13px;font-weight:700;}
+
+/* ══ EDIT MODAL ══ */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,26,92,0.55);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:white;border-radius:28px 28px 0 0;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;padding:1.5rem 1.25rem 3rem;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.modal-header h3{font-family:‘Fredoka One’,cursive;font-size:1.3rem;background:linear-gradient(135deg,var(–hot-pink),var(–purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(–muted);padding:4px;}
+.modal-sub{font-size:12px;color:var(–muted);font-weight:700;margin-bottom:16px;}
+.edit-day-tabs{display:flex;gap:8px;margin-bottom:1.25rem;}
+.edit-day-tab{flex:1;padding:8px;border-radius:12px;border:2px solid #E9D5FF;background:transparent;font-size:11px;font-weight:800;color:var(–muted);cursor:pointer;font-family:‘Nunito’,sans-serif;transition:all 0.15s;}
+.edit-day-tab.active{background:linear-gradient(135deg,#FFD6ED,#F3E8FF);border-color:var(–hot-pink);color:var(–hot-pink);}
+.edit-item{background:#FDF8FF;border-radius:16px;padding:14px;margin-bottom:10px;border:2px solid #F0D6FF;}
+.edit-item.open{border-color:var(–hot-pink);background:#FFF0F8;}
+.edit-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.edit-item-info{flex:1;}
+.edit-item-name{font-weight:900;font-size:14px;color:var(–text);}
+.edit-item-meta{font-size:11px;color:var(–muted);font-weight:700;margin-top:2px;}
+.edit-btns{display:flex;gap:6px;flex-shrink:0;}
+.ebtn{padding:5px 10px;border-radius:10px;border:none;font-size:11px;font-weight:800;cursor:pointer;font-family:‘Nunito’,sans-serif;transition:all 0.15s;}
+.ebtn-edit{background:#F3E8FF;color:var(–purple);}
+.ebtn-edit:hover{background:var(–purple);color:white;}
+.ebtn-del{background:#FFE4E6;color:#E11D48;}
+.ebtn-del:hover{background:#E11D48;color:white;}
+.edit-fields{margin-top:12px;display:grid;gap:8px;}
+.edit-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.efield label{font-size:10px;font-weight:800;color:var(–muted);display:block;margin-bottom:4px;}
+.efield input,.efield select{width:100%;background:white;border:2px solid #E9D5FF;border-radius:10px;padding:7px 10px;color:var(–text);font-size:13px;font-weight:700;font-family:‘Nunito’,sans-serif;outline:none;}
+.efield input:focus,.efield select:focus{border-color:var(–hot-pink);}
+.efield-full{grid-column:1/-1;}
+.edit-confirm-btn{width:100%;padding:10px;border-radius:50px;border:none;background:linear-gradient(135deg,var(–hot-pink),var(–purple));color:white;font-family:‘Fredoka One’,cursive;font-size:14px;cursor:pointer;margin-top:6px;transition:all 0.2s;}
+.edit-confirm-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,79,173,0.3);}
+.add-ex-btn{width:100%;padding:12px;border-radius:50px;border:2.5px dashed #D8B4FE;background:transparent;color:var(–purple);font-family:‘Fredoka One’,cursive;font-size:14px;cursor:pointer;margin-top:4px;transition:all 0.2s;}
+.add-ex-btn:hover{background:#F3E8FF;border-style:solid;}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:16px;background:linear-gradient(135deg,var(–purple),var(–hot-pink));color:white;border:none;border-radius:50px;padding:12px 18px;font-family:‘Fredoka One’,cursive;font-size:13px;cursor:pointer;box-shadow:0 6px 24px rgba(168,85,247,0.4);z-index:100;transition:all 0.2s;}
+.fab:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(168,85,247,0.5);}
+
+/* Motivational quote */
+.quote-card{margin-top:1.5rem;border-radius:24px;padding:1.25rem 1.5rem;background:linear-gradient(135deg,#F3E8FF,#FFD6ED,#CFFAFE);border:2.5px solid #F0D6FF;position:relative;overflow:hidden;}
+.quote-card::before{content:‘✨’;position:absolute;top:10px;right:16px;font-size:28px;opacity:0.3;}
+.quote-card::after{content:‘💫’;position:absolute;bottom:8px;left:12px;font-size:22px;opacity:0.25;}
+.quote-label{font-size:10px;font-weight:900;letter-spacing:0.16em;text-transform:uppercase;color:var(–purple);margin-bottom:8px;opacity:0.8;}
+.quote-text{font-family:‘Fredoka One’,cursive;font-size:1.05rem;color:var(–text);line-height:1.45;position:relative;z-index:1;}
+.quote-attr{font-size:11px;color:var(–muted);font-weight:700;margin-top:6px;font-style:italic;}
+
+/* Tips */
+.tips-card{margin-top:1.5rem;border-radius:24px;border:2.5px dashed #F0D6FF;padding:1.25rem;background:white;}
+.tips-title{font-family:‘Fredoka One’,cursive;font-size:1rem;color:var(–hot-pink);margin-bottom:10px;}
+.tip-row{display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:var(–muted);line-height:1.6;font-weight:700;}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(–hot-pink),var(–purple));color:white;border-radius:50px;padding:12px 24px;font-family:‘Fredoka One’,cursive;font-size:14px;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(255,79,173,0.4);z-index:300;}
+.toast.show{opacity:1;}
+
+/* Stars */
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;font-size:14px;animation:twinkle 3s ease-in-out infinite;opacity:0.4;}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(1)}50%{opacity:0.6;transform:scale(1.2)}}
+</style>
+
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="header" style="position:relative;z-index:1">
+  <div class="header-deco">🦄 💖 ✨ 🌈 💜</div>
+  <h1>My Workout<br>Planner ✨</h1>
+  <p>3 core days · flex days · rest days · you've got this! 💪🏼</p>
+</div>
+
+<div class="week-strip" id="weekStrip" style="position:relative;z-index:1"></div>
+<div id="mainContent" style="position:relative;z-index:1"></div>
+<div id="weightCard" style="position:relative;z-index:1"></div>
+
+<div id="quoteCard" style="position:relative;z-index:1"></div>
+
+<div class="tips-card" style="position:relative;z-index:1">
+  <div class="tips-title">💖 Little Reminders</div>
+  <div class="tip-row"><span>🔁</span><span>Go up in weight or reps when it feels easy — progress is everything!</span></div>
+  <div class="tip-row"><span>😴</span><span>Rest days are when the magic actually happens — don't skip them!</span></div>
+  <div class="tip-row"><span>🦵</span><span>Hamstrings extra sore? Push Day 3 back — no guilt babe!</span></div>
+  <div class="tip-row"><span>🌿</span><span>Yoga & hiking totally count — movement is movement!</span></div>
+  <div class="tip-row"><span>💜</span><span>Be proud of showing up — every session is a win!</span></div>
+</div>
+
+<button class="fab" onclick="openModal()">✏️ Edit Exercises</button>
+
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+
+<script>
+const SK="lf_planner_v4";
+const defaultEx={
+  1:[
+    {id:"d1e1",name:"Leg Press 🏋️",sets:3,reps:"10–12",note:"Main compound — start here while fresh",cardio:false},
+    {id:"d1e2",name:"Leg Extension",sets:3,reps:"12–15",note:"Quad isolation, full squeeze at the top 🔥",cardio:false},
+    {id:"d1e3",name:"Leg Curl",sets:2,reps:"12",note:"Kept low — hamstrings fatigue easily! 🦵",cardio:false},
+    {id:"d1e4",name:"Hip Adductor Machine",sets:3,reps:"15",note:"Inner thigh 💕",cardio:false},
+    {id:"d1e5",name:"Hip Abductor Machine",sets:3,reps:"15",note:"Outer thigh & glute med ✨",cardio:false},
+    {id:"d1e6",name:"Treadmill Walk 🏃‍♀️",sets:0,reps:"10–15 min",note:"Easy incline cooldown",cardio:true},
+  ],
+  2:[
+    {id:"d2e1",name:"Chest Press Machine 🏋️",sets:3,reps:"10–12",note:"Great chest compound!",cardio:false},
+    {id:"d2e2",name:"Lat Pulldown",sets:3,reps:"10–12",note:"Wide grip for that V-taper 💜",cardio:false},
+    {id:"d2e3",name:"Seated Row",sets:3,reps:"10–12",note:"Squeeze shoulder blades ✨",cardio:false},
+    {id:"d2e4",name:"Shoulder Press Machine",sets:3,reps:"10–12",note:"Delts + triceps 💪",cardio:false},
+    {id:"d2e5",name:"Bicep Curl Machine",sets:3,reps:"12–15",note:"Control the lowering phase 🌟",cardio:false},
+    {id:"d2e6",name:"Tricep Pushdown (cable)",sets:3,reps:"12–15",note:"Balances the bicep work 💕",cardio:false},
+    {id:"d2e7",name:"Treadmill Walk 🏃‍♀️",sets:0,reps:"10–15 min",note:"Easy cooldown",cardio:true},
+  ],
+  3:[
+    {id:"d3e1",name:"Hip Thrust Machine 🍑",sets:4,reps:"12–15",note:"Best glute builder — go heavier over time!",cardio:false},
+    {id:"d3e2",name:"Romanian Deadlift",sets:3,reps:"10–12",note:"Keep it light, feel the stretch 🌟",cardio:false},
+    {id:"d3e3",name:"Cable Glute Kickback",sets:3,reps:"15 each side",note:"Great glute isolation 💕",cardio:false},
+    {id:"d3e4",name:"Back Extension Machine",sets:3,reps:"12–15",note:"Lower back + glutes ✨",cardio:false},
+    {id:"d3e5",name:"Hip Abductor Machine",sets:3,reps:"15",note:"Glute med girlie 🍑",cardio:false},
+    {id:"d3e6",name:"Dead Bug or Plank 🌟",sets:3,reps:"30 sec",note:"Core finisher!",cardio:true},
+  ]
+};
+const meta={
+  1:{label:"Day 1",name:"Quads & Legs",icon:"🦵",grad:"linear-gradient(135deg,#FF4FAD,#FF85C8,#A855F7)",acc:"#FF4FAD",accL:"#FFD6ED",accM:"#FF85C8",note:"Front-dominant leg focus 🦵 Leg curl kept low — hamstrings fatigue easily!"},
+  2:{label:"Day 2",name:"Upper Body",icon:"💪",grad:"linear-gradient(135deg,#A855F7,#7C3AED,#5AC8F5)",acc:"#A855F7",accL:"#F3E8FF",accM:"#C084FC",note:"Balanced push + pull! Chest press rounds out the upper body 💜"},
+  3:{label:"Day 3",name:"Posterior Chain",icon:"🍑",grad:"linear-gradient(135deg,#F5A05A,#FF4FAD,#FF85C8)",acc:"#F5A05A",accL:"#FFF7ED",accM:"#FB923C",note:"Back side of the whole body! Hamstrings kept light 🍑✨"}
+};
+const wdays=[
+  {id:"mon",label:"Mon",type:"workout",wday:1,icon:"🦵"},
+  {id:"tue",label:"Tue",type:"rest",icon:"💤"},
+  {id:"wed",label:"Wed",type:"workout",wday:2,icon:"💪"},
+  {id:"thu",label:"Thu",type:"flex",icon:"🌿"},
+  {id:"fri",label:"Fri",type:"workout",wday:3,icon:"🍑"},
+  {id:"sat",label:"Sat",type:"flex",icon:"🧘"},
+  {id:"sun",label:"Sun",type:"rest",icon:"⚖️"},
+];
+const acts=["🧘 Yoga","🥾 Hiking","🚴 Cycling","🏊 Swimming","🕺 Dancing","🏃 Running","🤸 Stretching","🧗 Climbing","🏄 Other"];
+
+let aday="mon",aview="log",sinputs={},expHist=null,selActs=[],wunit="lbs",eday=1,eidx=null;
+
+const ld=()=>{try{return JSON.parse(localStorage.getItem(SK))||{};}catch{return {};}};
+const sd=d=>{try{localStorage.setItem(SK,JSON.stringify(d));}catch{}};
+const today=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const getDI=()=>wdays.find(d=>d.id===aday);
+const getEx=w=>{const d=ld();return(d.cx||{})[w]||defaultEx[w];};
+
+// Stars
+(()=>{
+  const el=document.getElementById("stars");
+  const em=["⭐","✨","💫","🌟","💜","💖","🌈"];
+  for(let i=0;i<18;i++){
+    const s=document.createElement("div");s.className="star";
+    s.textContent=em[Math.floor(Math.random()*em.length)];
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;font-size:${10+Math.random()*10}px`;
+    el.appendChild(s);
+  }
+})();
+
+function ra(){rstrip();rmain();rwcard();}
+
+function rstrip(){
+  document.getElementById("weekStrip").innerHTML=wdays.map(d=>{
+    let ac=d.id===aday?(d.type==="workout"?"active-workout":d.type==="flex"?"active-flex":"active-rest"):"";
+    return `<button class="day-chip ${ac}" onclick="sd2('${d.id}')"><span class="chip-day">${d.label}</span><span class="chip-icon">${d.icon}</span></button>`;
+  }).join("");
+}
+
+function rmain(){
+  const di=getDI();
+  const el=document.getElementById("mainContent");
+  if(di.type==="rest") el.innerHTML=rrest(di);
+  else if(di.type==="flex") el.innerHTML=rflex(di);
+  else el.innerHTML=rwork(di);
+}
+
+function rrest(di){
+  const msgs=[["💜","Rest & Recharge","Your muscles are literally growing right now! Hydrate, eat well, and let your body do its thing. 🌟"],["🛁","Recovery Day","Rest days are part of the program, not a break from it! Foam roll, stretch, or just chill. 💕"],["😴","Rest Up Babe","Sleep is the best recovery tool you have. Your body thanks you. Rest is productive! ✨"]];
+  const m=msgs[Math.floor(Math.random()*msgs.length)];
+  const isSun=di.id==="sun";
+  return `<div class="main-card"><div class="card-hero" style="background:linear-gradient(135deg,#A855F7,#7C3AED,#C084FC)"><div class="day-label">${isSun?"Sun · Rest + Weigh-In":"Tue · Rest Day"}</div><h2>Rest & Recovery 💜</h2></div><div class="rest-content"><div class="rest-emoji">${m[0]}</div><h3>${m[1]}</h3><p>${m[2]}</p>${isSun?`<p style="margin-top:12px;font-size:13px;font-weight:800;color:var(--purple)">👇 Log your Sunday weigh-in below!</p>`:""}</div></div>`;
+}
+
+function rflex(di){
+  const d=ld();const fh=((d.flex||{})[di.id])||[];
+  let hh="";
+  if(fh.length){hh=`<div class="flex-history"><div class="flex-hist-title">✨ Past Activities</div>${[...fh].reverse().slice(0,5).map(s=>`<div class="flex-hist-item"><div class="flex-hist-date">${s.date}</div><div class="flex-hist-activity">${s.activities?s.activities.join(" · "):"Activity"}</div>${s.duration?`<div class="flex-hist-notes">⏱ ${s.duration} min</div>`:""}${s.notes?`<div class="flex-hist-notes">📝 ${s.notes}</div>`:""}</div>`).join("")}</div>`;}
+  return `<div class="main-card" style="border-color:#99F6E4"><div class="card-hero" style="background:linear-gradient(135deg,#00D4C8,#06B6D4,#0EA5E9)"><div class="day-label">${di.label} · Flex Day</div><h2>${di.icon} Free Movement Day!</h2></div><div class="flex-content"><div class="flex-title">What are you doing today? 🌿</div><div class="flex-sub">Pick your vibe, log it, and celebrate showing up in any form! 💕</div><div class="activity-options">${acts.map(a=>`<button class="activity-chip ${selActs.includes(a)?'selected':''}" onclick="tact('${a.replace(/'/g,"\\'")}')"> ${a}</button>`).join("")}</div><label class="flex-input-label">📝 Notes (optional)</label><textarea class="flex-textarea" id="fNote" placeholder="How was it? Any wins to celebrate? ✨"></textarea><div class="flex-duration"><label>⏱ Duration:</label><input type="number" inputmode="numeric" id="fDur" placeholder="minutes"/></div><button class="flex-save-btn" onclick="sflex('${di.id}')">✨ Log This Activity! 💖</button>${hh}</div></div>`;
+
+}
+
+function rwork(di){
+const w=meta[di.wday];const exs=getEx(di.wday);
+const d=ld();const hist=((d.workouts||{})[aday])||[];const last=hist[hist.length-1];
+let bh=””;
+if(aview===“log”){
+if(last) bh+=`<div class="last-session-bar">Last session: <span style="color:${w.acc};font-weight:900">${last.date}</span> 💕</div>`;
+bh+=`<div class="ex-list">`;
+exs.forEach(ex=>{
+const le=last?.exercises?.[ex.id];
+bh+=`<div class="ex-row${ex.cardio?' cardio-row':''}"><div class="ex-top"><div><div class="ex-name">${ex.name}</div><div class="ex-note">${ex.note}</div></div><div class="ex-badge" style="color:${w.acc};background:${w.accL}">${ex.cardio?ex.reps:`${ex.sets}×${ex.reps}`}</div></div>`;
+if(!ex.cardio){for(let si=0;si<ex.sets;si++){const lw=le?.[si]?.weight,lr=le?.[si]?.reps;bh+=`<div class="set-row"><span class="set-label">Set ${si+1}</span><input class="set-input" type="number" inputmode="decimal" placeholder="${lw?lw+' lbs':'lbs'}" onchange="hi('${ex.id}',${si},'weight',this.value)" value="${sinputs[ex.id]?.[si]?.weight||''}"/><input class="set-input" type="number" inputmode="decimal" placeholder="${lr?lr+' reps':'reps'}" onchange="hi('${ex.id}',${si},'reps',this.value)" value="${sinputs[ex.id]?.[si]?.reps||''}"/></div>`;}}
+bh+=`</div>`;
+});
+bh+=`</div>`;
+const has=Object.keys(sinputs).length>0;
+bh+=`<div class="save-wrap"><button class="save-btn" onclick="swork()" ${!has?'disabled':''} style="${has?'background:'+w.grad+';color:white':''}">${has?'💖 Save Session! ✨':'✍️ Log your sets above!'}</button></div>`;
+} else {
+if(!hist.length){bh+=`<div class="empty-hist"><div class="em">📋</div><p>No sessions logged yet!<br>Get that first one in, babe! 💕</p></div>`;}
+else{
+[…hist].reverse().forEach((s,si)=>{
+const oi=hist.length-1-si;const io=expHist===oi;
+let dh=””;
+exs.filter(e=>!e.cardio).forEach(ex=>{const lg=s.exercises?.[ex.id];if(!lg)return;const sets=Object.entries(lg);if(!sets.length)return;dh+=`<div style="margin-bottom:12px"><div class="h-ex-name" style="color:${w.acc}">${ex.name}</div>`;sets.forEach(([sv,v])=>{dh+=`<div class="h-set"><span class="si">Set ${Number(sv)+1}</span>${v.weight?`<span>${v.weight} lbs</span>`:''}${v.reps?`<span>${v.reps} reps</span>`:''}</div>`;});dh+=`</div>`;});
+const cnt=Object.keys(s.exercises||{}).length;
+bh+=`<div class="history-session"><button class="history-toggle" onclick="th(${oi})"><div><div class="h-date">${s.date}</div><div class="h-count">${cnt} exercise${cnt!==1?'s':''} logged ✨</div></div><span style="color:${w.acc};font-size:16px">${io?'▲':'▼'}</span></button><div class="history-detail ${io?'open':''}">${dh||'<p style="font-size:12px;color:#C4A8E0">No weight data recorded.</p>'}</div></div>`;
+});
+bh+=`<button class="clear-btn" onclick="cwh()">Clear history for this day</button>`;
+}
+}
+return `<div class="main-card" style="border-color:${w.accM}88"><div class="card-hero" style="background:${w.grad}"><div class="day-label">${di.label} · ${w.label}</div><h2>${w.icon} ${w.name}</h2><div class="hero-bottom"><div class="view-pills"><button class="view-pill" onclick="sv('log')" style="background:${aview==='log'?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.2)'};color:${aview==='log'?w.acc:'white'}">📝 Log</button><button class="view-pill" onclick="sv('history')" style="background:${aview==='history'?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.2)'};color:${aview==='history'?w.acc:'white'}">📅 History${hist.length>0?' ('+hist.length+')':''}</button></div><div style="font-size:11px;color:rgba(255,255,255,0.8);font-weight:800">${exs.length} exercises</div></div></div><div class="note-strip">💡 ${w.note}</div>${bh}</div>`;
+}
+
+// ── WEIGHT CARD ──
+function rwcard(){
+const isSun=aday===“sun”;
+if(!isSun){document.getElementById(“weightCard”).innerHTML=””;return;}
+const d=ld();const entries=d.weightLog||[];
+let chart=””;
+if(entries.length>1){
+const l8=[…entries].slice(-8);const vals=l8.map(e=>parseFloat(e.value));
+const mn=Math.min(…vals),mx=Math.max(…vals),range=mx-mn||1;
+chart=`<div class="chart-wrap"><div class="chart-label">📈 Last ${l8.length} weigh-ins</div><div class="chart-bars">${l8.map(e=>{const h=Math.max(6,Math.round(((parseFloat(e.value)-mn)/range)*50)+6);const lbl=e.date.replace(/,.*$/,"");return `<div class="chart-col"><div class="chart-bar" style="height:${h}px"></div><div class="chart-lbl">${lbl}</div></div>`;}).join("")}</div></div>`;
+}
+let rows=””;
+if(!entries.length){rows=`<div class="w-empty">No weigh-ins yet! Log your first one 💖</div>`;}
+else{
+rows=`<div class="w-hist-title">⚖️ History</div><div class="w-entries">${[...entries].reverse().map((e,ri)=>{ const origIdx=entries.length-1-ri; const prev=origIdx>0?entries[origIdx-1]:null; let chg=""; if(prev){const diff=(parseFloat(e.value)-parseFloat(prev.value)).toFixed(1);const cls=diff<0?"down":diff>0?"up":"same";const sym=diff<0?"▼":diff>0?"▲":"–";chg=`<span class="w-change ${cls}">${sym}${Math.abs(diff)}</span>`;} return `<div class="w-entry"><div class="w-entry-date">${e.date}</div><div class="w-entry-right">${chg}<div class="w-val">${e.value}<span class="w-unit"> ${e.unit||“lbs”}</span></div><button class="w-del" onclick="dwt(${origIdx})">✕</button></div></div>`; }).join("")}</div>`;
+}
+document.getElementById(“weightCard”).innerHTML=`<div class="weight-card"><div class="weight-hero"><h3>⚖️ Weekly Weigh-In</h3><p>${isSun?"It's Sunday — perfect time to check in! 💕":"Log anytime · best Sunday mornings 🌸"}</p></div><div class="weight-body"><div class="unit-toggle"><button class="unit-btn ${wunit==="lbs"?"active":""}" onclick="su('lbs')">lbs</button><button class="unit-btn ${wunit==="kg"?"active":""}" onclick="su('kg')">kg</button></div><div class="weight-input-row"><div class="weight-input-wrap"><label>My weight today (${wunit})</label><input class="weight-input" type="number" inputmode="decimal" id="wi" placeholder="e.g. 135.5"/></div><button class="weight-log-btn" onclick="lw()">Log it! 💖</button></div>${chart}${rows}</div></div>`;
+}
+function su(u){wunit=u;rwcard();}
+function lw(){
+const v=document.getElementById(“wi”)?.value;
+if(!v||isNaN(v)){toast(“💕 Enter a number first!”);return;}
+const d=ld();if(!d.weightLog)d.weightLog=[];
+d.weightLog.push({date:today(),value:parseFloat(v).toFixed(1),unit:wunit});
+sd(d);toast(“⚖️ Logged! You’re doing amazing! 💖”);rwcard();
+}
+function dwt(i){
+if(!confirm(“Remove this entry? 💔”))return;
+const d=ld();d.weightLog.splice(i,1);sd(d);rwcard();
+}
+
+// ── EDIT MODAL ──
+function openModal(){eday=getDI().type===“workout”?getDI().wday:1;eidx=null;rmodal();}
+function rmodal(){
+const exs=getEx(eday);const m=meta[eday];
+const tabs=[1,2,3].map(n=>`<button class="edit-day-tab ${eday===n?"active":""}" onclick="sed(${n})">${meta[n].icon} ${meta[n].label}</button>`).join(””);
+const items=exs.map((ex,i)=>{
+const io=eidx===i;
+return `<div class="edit-item ${io?"open":""}"><div class="edit-item-top"><div class="edit-item-info"><div class="edit-item-name">${ex.name}</div><div class="edit-item-meta">${ex.cardio?ex.reps:`${ex.sets} sets · ${ex.reps}`}${ex.cardio?" · cardio":""}</div></div><div class="edit-btns"><button class="ebtn ebtn-edit" onclick="tei(${i})">${io?"✕":"✏️"}</button><button class="ebtn ebtn-del" onclick="dei(${i})">🗑</button></div></div>${io?`<div class="edit-fields"><div class="efield efield-full"><label>Exercise Name</label><input id=“en” value=”${ex.name.replace(/”/g,’"’)}”/></div><div class="edit-field-row"><div class="efield"><label>Sets</label><input id="es" type="number" value="${ex.sets}"/></div><div class="efield"><label>Reps / Duration</label><input id="er" value="${ex.reps}"/></div></div><div class="efield efield-full"><label>Notes / Tip</label><input id=“eno” value=”${ex.note.replace(/”/g,’"’)}”/></div><div class="efield"><label>Type</label><select id="ec"><option value=“0” ${!ex.cardio?“selected”:””}>Strength</option><option value=“1” ${ex.cardio?“selected”:””}>Cardio / Core</option></select></div><button class="edit-confirm-btn" onclick="sei(${i})">💖 Save Changes</button></div>`:""}</div>`;
+}).join(””);
+document.getElementById(“modal”).innerHTML=`<div class="modal-overlay" onclick="cmo(event)"><div class="modal" id="mi"><div class="modal-header"><h3>✏️ Edit My Exercises</h3><button class="modal-close" onclick="cm()">✕</button></div><p class="modal-sub">Changes save instantly and won't affect your history 💕</p><div class="edit-day-tabs">${tabs}</div><div id="eil">${items}</div><button class="add-ex-btn" onclick="aei()">+ Add New Exercise ✨</button></div></div>`;
+}
+function cmo(e){if(e.target.classList.contains(“modal-overlay”))cm();}
+function cm(){document.getElementById(“modal”).innerHTML=””;rmain();}
+function sed(d){eday=d;eidx=null;rmodal();}
+function tei(i){eidx=eidx===i?null:i;rmodal();}
+function sei(i){
+const name=document.getElementById(“en”)?.value.trim();
+const sets=parseInt(document.getElementById(“es”)?.value)||0;
+const reps=document.getElementById(“er”)?.value.trim();
+const note=document.getElementById(“eno”)?.value.trim();
+const cardio=document.getElementById(“ec”)?.value===“1”;
+if(!name){toast(“💕 Name can’t be empty!”);return;}
+const d=ld();if(!d.cx)d.cx={};
+const exs=JSON.parse(JSON.stringify(getEx(eday)));
+exs[i]={…exs[i],name,sets,reps,note,cardio};
+d.cx[eday]=exs;sd(d);eidx=null;toast(“✨ Updated! 💖”);rmodal();
+}
+function dei(i){
+if(!confirm(“Remove this exercise? 💔”))return;
+const d=ld();if(!d.cx)d.cx={};
+const exs=JSON.parse(JSON.stringify(getEx(eday)));
+exs.splice(i,1);d.cx[eday]=exs;sd(d);eidx=null;toast(“🗑 Removed!”);rmodal();
+}
+function aei(){
+const d=ld();if(!d.cx)d.cx={};
+const exs=JSON.parse(JSON.stringify(getEx(eday)));
+exs.push({id:“ex_”+Date.now(),name:“New Exercise ✨”,sets:3,reps:“10–12”,note:“Add your tip here”,cardio:false});
+d.cx[eday]=exs;sd(d);eidx=exs.length-1;rmodal();
+setTimeout(()=>document.querySelector(”.modal”)?.scrollTo({top:9999,behavior:“smooth”}),100);
+}
+
+// ── Handlers ──
+function sd2(id){aday=id;aview=“log”;sinputs={};expHist=null;selActs=[];ra();}
+function sv(v){aview=v;expHist=null;rstrip();rmain();}
+function hi(eid,si,f,v){
+if(!sinputs[eid])sinputs[eid]={};if(!sinputs[eid][si])sinputs[eid][si]={};
+sinputs[eid][si][f]=v;
+const btn=document.querySelector(’.save-btn’);
+if(btn){const w=meta[getDI().wday];const has=Object.keys(sinputs).length>0;btn.disabled=!has;if(has){btn.style.background=w.grad;btn.style.color=‘white’;btn.textContent=‘💖 Save Session! ✨’;}else{btn.style.background=’’;btn.style.color=’’;btn.textContent=‘✍️ Log your sets above!’;}}
+}
+function swork(){
+const d=ld();if(!d.workouts)d.workouts={};if(!d.workouts[aday])d.workouts[aday]=[];
+d.workouts[aday].push({date:today(),exercises:JSON.parse(JSON.stringify(sinputs))});
+sd(d);sinputs={};toast(“✨ Saved! You crushed it! 💖”);rmain();
+}
+function th(i){expHist=expHist===i?null:i;rmain();}
+function cwh(){if(!confirm(“Clear history for this day? 💔”))return;const d=ld();if(!d.workouts)d.workouts={};d.workouts[aday]=[];sd(d);expHist=null;rmain();}
+function tact(a){const i=selActs.indexOf(a);if(i>-1)selActs.splice(i,1);else selActs.push(a);document.querySelectorAll(’.activity-chip’).forEach(c=>c.classList.toggle(‘selected’,selActs.includes(c.textContent.trim())));}
+function sflex(did){
+const notes=document.getElementById(“fNote”)?.value||””;const dur=document.getElementById(“fDur”)?.value||””;
+if(!selActs.length&&!notes){toast(“💕 Pick an activity or add notes first!”);return;}
+const d=ld();if(!d.flex)d.flex={};if(!d.flex[did])d.flex[did]=[];
+d.flex[did].push({date:today(),activities:[…selActs],notes,duration:dur});
+sd(d);selActs=[];toast(“🌿 Activity logged! Amazing! ✨”);rmain();
+}
+function toast(msg){const t=document.getElementById(“toast”);t.textContent=msg;t.classList.add(“show”);setTimeout(()=>t.classList.remove(“show”),2500);}
+
+// ── MOTIVATIONAL QUOTE (random on every page open) ──
+const quotes=[
+{text:“She believed she could, so she did.”,attr:”— R.S. Grey”},
+{text:“Your body can stand almost anything. It’s your mind you have to convince.”,attr:”— Unknown”},
+{text:“Progress, not perfection.”,attr:”— Unknown”},
+{text:“The only bad workout is the one that didn’t happen.”,attr:”— Unknown”},
+{text:“Take care of your body. It’s the only place you have to live.”,attr:”— Jim Rohn”},
+{text:“Stronger than yesterday.”,attr:”— Unknown”},
+{text:“You don’t have to be perfect to be amazing.”,attr:”— Unknown”},
+{text:“Every rep, every set, every step — it all counts.”,attr:”— Unknown”},
+{text:“Your future self is cheering you on right now. 💖”,attr:”— Unknown”},
+{text:“Small steps every day lead to big changes.”,attr:”— Unknown”},
+{text:“Sweat is just fat crying. Keep going, babe!”,attr:”— Unknown”},
+{text:“You are so much stronger than you think you are.”,attr:”— Unknown”},
+{text:“Fall in love with taking care of yourself.”,attr:”— Unknown”},
+{text:“Consistency is what transforms average into excellence.”,attr:”— Unknown”},
+{text:“One more rep. One more step. One more reason to be proud.”,attr:”— Unknown”},
+{text:“You showed up today. That already makes you a winner. 🌟”,attr:”— Unknown”},
+{text:“The gym is your happy place. Own it!”,attr:”— Unknown”},
+{text:“Results happen over time, not overnight. Trust the process.”,attr:”— Unknown”},
+{text:“Be the girl who decided to go for it.”,attr:”— Unknown”},
+{text:“Sore today, stronger tomorrow. 💪”,attr:”— Unknown”},
+];
+function rquote(){
+const q=quotes[Math.floor(Math.random()*quotes.length)];
+document.getElementById(“quoteCard”).innerHTML=`<div class="quote-card"><div class="quote-label">💜 Today's Motivation</div><div class="quote-text">"${q.text}"</div><div class="quote-attr">${q.attr}</div></div>`;
+}
+
+ra();
+rquote();
+</script>
+
+</body>
+</html>
